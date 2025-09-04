@@ -1,0 +1,135 @@
+spring:
+  application:
+    name: POB.FINANCE.V360.INTEGRATION
+    version:   0.3.11  New payments table remove Payment ID
+  cloud:
+    openfeign:
+      okhttp:
+        enabled: true
+      httpclient:
+        hc5:
+          enabled: false
+
+    discovery:
+      client:
+        composite-indicator:
+          enabled: false
+
+  hystrix:
+    command:
+      default:
+        execution:
+          isolation:
+            thread:
+              timeoutInMilliseconds: 10000  # Tempo de timeout para Hystrix
+  messages:
+    basename: i18n/messages
+
+management:
+  info:
+    env:
+      enabled: true
+    build:
+      enabled: true
+  health:
+    kafka:
+      enabled: true
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include:
+          - info
+          - health
+          - metrics
+          - httptrace
+          - env
+          - mappings
+          - sessions
+          - configprops
+          - beans
+          - loggers
+  endpoint:
+    info:
+      enabled: true
+      show-details: always
+    health:
+      enabled: true
+      show-details: always
+      cache:
+        time-to-live: "300s"
+    metrics:
+      enabled: true
+      show-details: always
+    httptrace:
+      enabled: true
+    env:
+      enabled: true
+      keys-to-sanitize: password, secret, api_key
+      show-values: always
+    mappings:
+      enabled: true
+    sessions:
+      enabled: true
+    configprops:
+      enabled: true
+    beans:
+      enabled: true
+    loggers:
+      enable: true
+  tracing:
+    enable: true
+    sampling:
+      probability: 1.0
+    propagation:
+      produce: b3
+      consume: b3
+      type: w3c,b3
+    brave:
+      span-joining-supported: true
+info:
+  app:
+    name: ${spring.application.name}
+    description: V360 integration service
+    version: ${spring.application.version}
+  java:
+    vendor: ${java.specification.vendor}
+    version: ${java.version}
+  os:
+    arch: ${os.arch}
+    name: ${os.name}
+    version: ${os.version}
+
+
+
+springdoc:
+  api-docs:
+    path: /api/docs
+  swagger-ui:
+    path: /api/docs/swagger.html
+    operationsSorter: method
+
+logging:
+  pattern:
+    correlation: '[${spring.application.name:},%X{traceId:-},%X{spanId:-}] '
+  include-application-name: false
+  level:
+    root: INFO
+    com: INFO
+    org:
+      apache: ERROR
+      springframework: ERROR
+      hibernate:
+        SQL: ERROR
+        type:
+          descriptor:
+            sql:
+              BasicBinder: ERROR
+        orm:
+          jdbc:
+            bind: ERROR
+
+    brave:
+      Tracer: ERROR
+
+
