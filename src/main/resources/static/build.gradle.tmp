@@ -1,0 +1,134 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.4.2'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.sonarqube' version '6.0.1.5171'
+    id 'jacoco'
+
+}
+
+group = 'br.com.prudential'
+version = '1.0.0'
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenLocal()
+    //For local build
+    maven {
+        url = uri("https://us-artifactory.prudential.com/artifactory/libs-snapshot")
+        credentials {
+            username = System.getenv("ARTIFACTORY_USERNAME")
+            password = System.getenv("ARTIFACTORY_PASSWORD")
+        }
+    }
+    maven {
+        url = uri("https://us-artifactory.prudential.com/artifactory/libs-release")
+        credentials {
+            username = System.getenv("ARTIFACTORY_USERNAME")
+            password = System.getenv("ARTIFACTORY_PASSWORD")
+        }
+    }
+    maven {
+        url = uri("https://us-artifactory.prudential.com:443/artifactory/plugins-release")
+        credentials {
+            username = System.getenv("ARTIFACTORY_USERNAME")
+            password = System.getenv("ARTIFACTORY_PASSWORD")
+        }
+    }
+    mavenCentral()
+
+}
+
+dependencies {
+
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.apache.httpcomponents.client5:httpclient5'
+
+    // For database creation
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-database-postgresql'
+
+    // For security
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    implementation 'io.jsonwebtoken:jjwt-impl:0.12.6'
+
+    // For feign
+    implementation 'io.github.openfeign:feign-hc5:13.5'
+    implementation 'io.github.openfeign:feign-okhttp:13.6'
+    implementation 'io.github.openfeign:feign-micrometer:13.5'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign:4.2.0'
+
+
+    implementation 'org.springframework.boot:spring-boot-starter-actuator:3.4.2'
+    implementation 'org.springframework.boot:spring-boot-starter-web:3.4.2'
+
+    // For health and trace
+    implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+
+    //For kafka
+    implementation 'org.springframework.kafka:spring-kafka'
+
+    //For database
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.postgresql:postgresql'
+
+    //For anotations utile
+    implementation 'org.projectlombok:lombok'
+    //testImplementation 'junit:junit:4.13.1'
+    annotationProcessor 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
+    //For docs
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.4'
+
+    //For Test
+    testImplementation 'com.h2database:h2:2.2.224'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.wiremock:wiremock-standalone:3.10.0'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testImplementation 'org.testcontainers:kafka'
+
+
+}
+
+
+sonarqube {
+    properties {
+        property 'sonar.coverage.exclusions',
+                [
+                        '**/config/**',
+                        '**/exception/**',
+                        '**/consumer/**',
+                        '**/model/**',
+                        '**/entity/**',
+                        '**/StartApplication.java'
+                ]
+    }
+}
+
+
+test {
+    finalizedBy jacocoTestReport
+    useJUnitPlatform() {
+        excludeTags("integration")
+        //excludeTags("unit")
+        //includes("integration")
+        //includes("unit")
+    }
+}
+
+jacocoTestReport {
+    dependsOn test // tests are required to run before generating the report
+    reports {
+        xml.required = false
+        csv.required = false
+        html.outputLocation = layout.buildDirectory.dir('jacocoHtml')
+    }
+}

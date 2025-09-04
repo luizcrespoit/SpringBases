@@ -1,0 +1,169 @@
+spring:
+  application:
+    name: LCSC.FIRST.SPRING
+    version:   0.0.1  New project
+#  cloud:
+#    openfeign:
+#      okhttp:
+#        enabled: true
+#      httpclient:
+#        hc5:
+#          enabled: false
+#
+#    discovery:
+#      client:
+#        composite-indicator:
+#          enabled: false
+#
+#  hystrix:
+#    command:
+#      default:
+#        execution:
+#          isolation:
+#            thread:
+#              timeoutInMilliseconds: 10000  # Tempo de timeout para Hystrix
+  messages:
+    basename: i18n/messages
+
+  jpa:
+    database:
+      POSTGRESQL
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  datasource:
+    url: ${PG_DB_URL:jdbc:postgresql://localhost:5430/postgres}
+    password: ${PG_DB_PWD:postgres}
+    username: ${PG_DB_USER:postgres}
+    driver-class-name: org.postgresql.Driver
+
+#    defaultAutoCommit: false
+#    initial-size: 5
+#    max-active: 50
+#    max-idle: 5
+#    max-wait: 20000
+#    validation-query: "SELECT 1"
+#    test-on-borrow: true
+#    test-on-connect: true
+
+# noinspection undefined
+kafka:
+  #Local
+  bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+  input-topic: ${INPUT_TOPIC:demo-input-topic}
+  output-topic: ${OUTPUT_TOPIC:demo-output-topic}
+  # Espera por processamento
+  max_poll_interval: ${KAFKA_MAX_POLL_INTERVAL:3600000}
+  # Espera para receber mensagem do topico
+  request_timeout: ${KAFKA_COMSUMER_REQUEST_TIMEOUT:60000}
+  #Espera para colocar mensagem no topico
+  producer_timeout: ${KAFKA_PRODUCER_POST_TIMEOUT:30000}
+#These conditions needed to be keep in mind to change session.timeout.ms: default 45000
+#30min group.max.session.timeout.ms in the server.properties > session.timeout.ms in the consumer.properties.
+#6seg group.min.session.timeout.ms in the server.properties < session.timeout.ms in the consumer.properties.
+#request.timeout.ms > session.timeout.ms + fetch.wait.max.ms30seg  6000 + 30000 36000 ms
+#(session.timeout.ms)/3 > heartbeat.interval.ms
+#session.timeout.ms > Worst case processing time of Consumer Records per consumer poll(ms).
+
+# noinspection undefined
+app:
+  temp:
+    path: ${TEMP_PATH:/tmp/}
+
+management:
+  info:
+    env:
+      enabled: true
+    build:
+      enabled: true
+
+#  health:
+#    kafka:
+#      enabled: true
+  endpoints:
+    web:
+      base-path: /management
+      exposure:
+        include:
+          - info
+          - health
+          - metrics
+          - httptrace
+          - env
+          - mappings
+          - sessions
+          - configprops
+          - beans
+          - loggers
+  endpoint:
+    info:
+      access: READ_ONLY
+    health:
+      access: READ_ONLY
+      show-details: always
+      cache:
+        time-to-live: "300s"
+    env:
+      show-values: always
+    loggers:
+      access: UNRESTRICTED
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      produce: b3
+      consume: b3
+      type: b3
+    brave:
+      span-joining-supported: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    description: V360 integration service
+    version: ${spring.application.version}
+  java:
+    vendor: ${java.specification.vendor}
+    version: ${java.version}
+  os:
+    arch: ${os.arch}
+    name: ${os.name}
+    version: ${os.version}
+
+
+
+#springdoc:
+#  api-docs:
+#    path: /api/docs
+#  swagger-ui:
+#    path: /api/docs/swagger.html
+#    operationsSorter: method
+
+logging:
+  pattern:
+    correlation: '[${spring.application.name:},%X{traceId:-},%X{spanId:-}] '
+  include-application-name: false
+  level:
+    root: INFO
+    com: INFO
+    org:
+      apache: ERROR
+      springframework: ERROR
+      hibernate:
+        SQL: ERROR
+        type:
+          descriptor:
+            sql:
+              BasicBinder: ERROR
+        orm:
+          jdbc:
+            bind: ERROR
+
+    brave:
+      Tracer: ERROR
+
+
